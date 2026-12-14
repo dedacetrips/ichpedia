@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>非遗名录 · 数字展示</title>
+<style>
+:root{
+  --red:#9c2b1f; --red-dark:#7a1f16; --red-light:#c04738;
+  --gold:#c9a227; --gold-light:#e8d5a3; --gold-pale:#f4ead2;
+  --bg:#f5f0e6; --card:#fffdf8; --ink:#2b2420; --muted:#8a7360;
+  --line:#e6dac6; --shadow:0 6px 22px rgba(90,60,30,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.6;
+  background-image:radial-gradient(circle at 12% 8%,rgba(201,162,39,.06) 0,transparent 30%),
+                   radial-gradient(circle at 88% 92%,rgba(156,43,31,.05) 0,transparent 28%);
+}
+a{color:inherit}
+/* ---------- Header ---------- */
+header{
+  position:relative; overflow:hidden; color:#fff;
+  background:linear-gradient(135deg,var(--red-dark) 0%,var(--red) 55%,var(--red-light) 100%);
+  padding:34px 20px 26px; text-align:center;
+}
+header::before,header::after{
+  content:""; position:absolute; border:1px solid rgba(232,213,163,.28);
+  width:220px; height:220px; border-radius:50%;
+}
+header::before{top:-120px;left:-60px}
+header::after{bottom:-150px;right:-50px;width:260px;height:260px}
+.hd-inner{position:relative;z-index:2;max-width:1100px;margin:0 auto}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px}
+.seal{
+  width:52px;height:52px;flex:none;border:2px solid var(--gold-light);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-family:"STKaiti","KaiTi",serif;
+  font-size:26px;color:var(--gold-light);background:rgba(255,255,255,.06);
+  box-shadow:inset 0 0 0 4px rgba(232,213,163,.15);
+}
+h1{font-family:"STSong","SimSun",serif;font-size:30px;letter-spacing:6px;font-weight:700}
+.sub{font-size:13px;color:var(--gold-light);letter-spacing:3px;margin-top:6px}
+.hd-line{width:56px;height:2px;background:var(--gold);margin:14px auto 0;border-radius:2px}
+/* ---------- Tabs ---------- */
+.tabs{
+  display:flex;justify-content:center;gap:6px;position:relative;z-index:3;
+  background:#fff;border-bottom:1px solid var(--line);padding:0 20px;
+  box-shadow:0 2px 10px rgba(90,60,30,.05);
+}
+.tab{
+  appearance:none;border:0;background:transparent;cursor:pointer;
+  padding:15px 34px;font-size:16px;color:var(--muted);font-weight:600;
+  position:relative;transition:color .2s;display:flex;align-items:center;gap:8px;
+}
+.tab .num{
+  font-size:11px;background:var(--bg);color:var(--muted);
+  padding:2px 8px;border-radius:20px;font-weight:500;
+}
+.tab:hover{color:var(--red)}
+.tab.active{color:var(--red)}
+.tab.active::after{
+  content:"";position:absolute;left:20px;right:20px;bottom:-1px;height:3px;
+  background:var(--red);border-radius:3px 3px 0 0;
+}
+.tab.active .num{background:var(--gold-pale);color:var(--red-dark)}
+/* ---------- Toolbar ---------- */
+main{max-width:1200px;margin:0 auto;padding:26px 20px 60px}
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;box-shadow:var(--shadow);
+}
+.search{flex:1;min-width:220px;position:relative}
+.search input{
+  width:100%;padding:11px 14px 11px 38px;border:1px solid var(--line);
+  border-radius:8px;font-size:14px;background:#fff;color:var(--ink);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.search input:focus{border-color:var(--red-light);box-shadow:0 0 0 3px rgba(156,43,31,.08)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5}
+select{
+  padding:11px 30px 11px 12px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;color:var(--ink);font-size:14px;cursor:pointer;outline:none;
+  appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a7360' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.stat{margin:18px 2px 14px;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px}
+.stat b{color:var(--red);font-size:16px}
+.stat .dot{width:4px;height:4px;border-radius:50%;background:var(--gold)}
+/* ---------- Grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:18px}
+.loading{grid-column:1/-1;text-align:center;padding:90px 20px;color:var(--muted);font-size:15px}
+.spinner{width:38px;height:38px;margin:0 auto 18px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:18px 18px 16px;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .22s,box-shadow .22s,border-color .22s;
+  display:flex;flex-direction:column;min-height:168px;
+}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cat-color,var(--red))}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(90,60,30,.15);border-color:var(--gold)}
+.card-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.badge{
+  width:44px;height:44px;flex:none;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"STKaiti","KaiTi",serif;font-size:22px;color:#fff;
+  background:var(--cat-color,var(--red));box-shadow:0 3px 8px rgba(0,0,0,.12);
+}
+.card-title{font-size:17px;font-weight:700;line-height:1.35;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-code{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.5px}
+.tag{
+  align-self:flex-start;font-size:11px;padding:2px 9px;border-radius:20px;
+  background:var(--gold-pale);color:var(--red-dark);margin-bottom:8px;font-weight:600;
+}
+.lv{
+  display:inline-block;background:var(--red);color:#fff;font-size:10px;
+  padding:1px 7px;border-radius:10px;margin-right:7px;font-weight:600;letter-spacing:.5px;
+}
+.lv.lv-prov{background:#2e7d5b}
+.lv.lv-city{background:#b8860b}
+.lv.lv-county{background:#6a5acd}
+.lv.lv-un{background:#8b0000}
+.lv.lv-also{background:var(--gold);color:var(--red-dark);margin-left:2px}
+.meta{margin-top:auto;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.meta span{display:flex;align-items:center;gap:6px}
+.meta svg{flex:none;opacity:.55}
+.card-foot{display:flex;flex-direction:column;gap:7px;margin-top:12px;
+  padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}
+.card-foot .ft-row{display:flex;justify-content:space-between;align-items:center}
+.card-foot .go{color:var(--red);font-weight:600}
+.card-foot .srclink{color:var(--muted);text-decoration:none}
+.card-foot .srclink:hover{color:var(--red);text-decoration:underline}
+.field .srclink{color:var(--red);text-decoration:none;border-bottom:1px dotted rgba(158,43,31,.45)}
+.field .srclink:hover{color:var(--red-dark);border-bottom-style:solid}
+/* ---------- Load more ---------- */
+.more-wrap{text-align:center;margin-top:34px}
+.more-btn{
+  padding:12px 34px;border:1px solid var(--red);color:var(--red);background:transparent;
+  border-radius:30px;font-size:14px;cursor:pointer;transition:.2s;font-weight:600;
+}
+.more-btn:hover{background:var(--red);color:#fff}
+.empty{text-align:center;padding:70px 20px;color:var(--muted)}
+.empty div{font-size:46px;opacity:.3;margin-bottom:10px}
+/* ---------- Modal ---------- */
+.modal{
+  position:fixed;inset:0;background:rgba(35,25,18,.55);z-index:50;
+  display:none;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(3px);
+}
+.modal.show{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.dlg{
+  background:var(--card);width:min(760px,100%);max-height:88vh;overflow:hidden;
+  border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.3);
+  display:flex;flex-direction:column;animation:rise .25s;
+}
+@keyframes rise{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+.dlg-hd{
+  background:linear-gradient(135deg,var(--red-dark),var(--red));color:#fff;
+  padding:22px 26px;position:relative;flex:none;
+}
+.dlg-hd .seal-sm{
+  width:40px;height:40px;border:1px solid var(--gold-light);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-family:"STKaiti",serif;
+  font-size:20px;color:var(--gold-light);margin-bottom:10px;
+}
+.dlg-hd h2{font-family:"STSong","SimSun",serif;font-size:23px;letter-spacing:2px;padding-right:40px}
+.dlg-hd .sub2{font-size:12px;color:var(--gold-light);margin-top:5px}
+.close{
+  position:absolute;right:18px;top:18px;width:32px;height:32px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;
+  font-size:20px;cursor:pointer;line-height:1;transition:.2s;
+}
+.close:hover{background:rgba(255,255,255,.25)}
+.dlg-bd{padding:22px 26px 26px;overflow-y:auto}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 22px;margin-bottom:20px}
+.field{border-bottom:1px solid var(--line);padding-bottom:8px}
+.field .k{font-size:11px;color:var(--muted);margin-bottom:3px}
+.field .v{font-size:14px;color:var(--ink);font-weight:600;word-break:break-all}
+.section-t{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;
+  color:var(--red-dark);margin:6px 0 10px}
+.section-t::before{content:"";width:4px;height:16px;background:var(--gold);border-radius:2px}
+.desc{font-size:14px;color:#55473d;white-space:pre-line;line-height:1.9;
+  background:#fbf8f1;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.rel{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.rel button{
+  padding:9px 18px;border:1px solid var(--gold);background:var(--gold-pale);
+  color:var(--red-dark);border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:6px;transition:.2s;
+}
+.rel button:hover{background:var(--gold);color:#fff}
+.src{display:inline-block;margin-top:16px;font-size:12px;color:var(--muted);text-decoration:none}
+.src:hover{color:var(--red);text-decoration:underline}
+footer{text-align:center;padding:26px 20px;color:var(--muted);font-size:12px;
+  border-top:1px solid var(--line);background:rgba(255,253,248,.6)}
+@media(max-width:600px){
+  h1{font-size:23px;letter-spacing:3px}
+  .tab{padding:13px 18px;font-size:14px}
+  .fields{grid-template-columns:1fr}
+  main{padding:18px 14px 50px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-inner">
+    <div class="brand">
+      <div class="seal">遗</div>
+      <div>
+        <h1>非 遗 名 录</h1>
+        <div class="sub">国家 · 省级非物质文化遗产代表性项目与传承人</div>
+      </div>
+    </div>
+    <div class="hd-line"></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="projects">非遗项目 <span class="num" id="cntP">0</span></button>
+  <button class="tab" data-tab="inheritors">代表性传承人 <span class="num" id="cntI">0</span></button>
+</nav>
+
+<main>
+  <div class="toolbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a7360" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="kw" type="text" placeholder="搜索名称、编号、地区…">
+    </div>
+    <select id="level"><option value="">全部级别</option><option value="国家级">国家级</option><option value="省级">省级</option><option value="市级">市级</option><option value="区县级">区县级</option></select>
+    <select id="cat"><option value="">全部类别</option></select>
+    <select id="region"><option value="">全部地区</option></select>
+    <select id="batch"><option value="">全部批次</option></select>
+  </div>
+
+  <div class="stat">共找到 <b id="total">0</b> 条记录 <span class="dot"></span> 当前显示 <span id="shown">0</span> 条</div>
+
+  <div class="grid" id="grid"><div id="loading" class="loading"><div class="spinner"></div>正在加载非遗名录数据…</div></div>
+  <div class="more-wrap"><button class="more-btn" id="more" style="display:none">加载更多</button></div>
+</main>
+
+<footer>数据来源：中国非物质文化遗产网（国家级）· 中国省级非遗空间分布数据集/成都理工大学（省级）· 山东/辽宁/温州/无锡等省市数据开放平台（市县级）　|　仅供展示学习使用</footer>
+
+<div class="modal" id="modal">
+  <div class="dlg">
+    <div class="dlg-hd">
+      <button class="close" id="close">×</button>
+      <div class="seal-sm" id="dSeal">遗</div>
+      <h2 id="dTitle"></h2>
+      <div class="sub2" id="dSub"></div>
+    </div>
+    <div class="dlg-bd" id="dBody"></div>
+  </div>
+</div>
+
+<script>
+let D = null;
+
+/* 加载数据：优先 gzip（约4.6MB），自动识别服务器是否已解压，失败则降级到原始 data.js */
+async function loadData(){
+  const loading = document.getElementById('loading');
+  try{
+    if(typeof DecompressionStream !== 'undefined'){
+      const resp = await fetch('data.js.gz');
+      if(resp.ok){
+        const buf = await resp.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let text;
+        // gzip 魔数 0x1f 0x8b：若服务器未自动解压则手动解压
+        if(bytes[0]===0x1f && bytes[1]===0x8b){
+          const ds = new DecompressionStream('gzip');
+          const stream = new Blob([buf]).stream().pipeThrough(ds);
+          text = await new Response(stream).text();
+        }else{
+          text = new TextDecoder().decode(buf); // 服务器已自动解压
+        }
+        D = JSON.parse(text);
+      }
+    }
+  }catch(e){ console.warn('gzip 加载失败，降级到原始文件', e); }
+
+  // 降级：动态加载未压缩数据
+  if(!D){
+    try{
+      await new Promise((resolve,reject)=>{
+        const s=document.createElement('script');
+        s.src='data.js'; s.onload=resolve; s.onerror=reject;
+        document.head.appendChild(s);
+      });
+      D = window.NEIYI_DATA;
+    }catch(e){
+      if(loading) loading.innerHTML='<b style="color:var(--red)">数据加载失败，请刷新重试</b>';
+      throw e;
+    }
+  }
+  if(loading) loading.remove();
+  init();
+}
+loadData();
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const CAT_COLORS = {
+ '民间文学':'#7b5ea7','传统音乐':'#c0392b','传统舞蹈':'#d17b0f','传统戏剧':'#9c2b1f',
+ '曲艺':'#b0457a','传统体育、游艺与杂技':'#2e7d5b','传统美术':'#8e6b2f',
+ '传统技艺':'#a8422e','传统医药':'#2c6e8f','民俗':'#5a6b3b'
+};
+const CAT_CHAR = {
+ '民间文学':'文','传统音乐':'乐','传统舞蹈':'舞','传统戏剧':'戏','曲艺':'曲',
+ '传统体育、游艺与杂技':'武','传统美术':'美','传统技艺':'技','传统医药':'医','民俗':'俗'
+};
+function catColor(c){return CAT_COLORS[c]||'#9c2b1f'}
+function catChar(c){return CAT_CHAR[c]||'遗'}
+
+let tab='projects', page=1, pageSize=24, filtered=[], kwTimer;
+const list = () => tab==='projects' ? D.projects : D.inheritors;
+const LEVEL = () => $('#level').value;
+
+function init(){
+  $('#cntP').textContent = D.projects.length.toLocaleString();
+  $('#cntI').textContent = D.inheritors.length.toLocaleString();
+  refreshFilters();
+  apply();
+}
+function refreshFilters(){
+  const lv = LEVEL();
+  const base = list().filter(x=> !lv || x.级别===lv);
+  fillSelect('#cat', [...new Set(base.map(x=>x.类别).filter(Boolean))].sort());
+  fillSelect('#region',[...new Set(base.map(x=>x.省级行政区).filter(Boolean))].sort());
+  fillSelect('#batch', [...new Set(base.map(x=>x.公布批次).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh')));
+}
+function fillSelect(sel, items){
+  const s=$(sel), cur=s.value;
+  s.innerHTML='<option value="">'+(sel==='#cat'?'全部类别':sel==='#region'?'全部地区':'全部批次')+'</option>'+
+    items.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  s.value=cur;
+}
+function apply(){
+  const kw=$('#kw').value.trim().toLowerCase(), lv=LEVEL(), cat=$('#cat').value, region=$('#region').value, batch=$('#batch').value;
+  filtered = list().filter(x=>{
+    if(lv && x.级别!==lv) return false;
+    if(cat && x.类别!==cat) return false;
+    if(batch && x.公布批次!==batch) return false;
+    if(region && !(x.省级行政区||'').includes(region)) return false;
+    if(kw){
+      const hay = tab==='projects'
+        ? [x.项目名称,x.项目编号,x.申报地区或单位,x.市级行政区,x.保护单位,x.类别].join(' ')
+        : [x.姓名,x.传承人编号,x.项目名称,x.申报地区或单位,x.市级行政区,x.类别,x.民族].join(' ');
+      if(!hay.toLowerCase().includes(kw)) return false;
+    }
+    return true;
+  });
+  page=1; render();
+}
+function lvBadge(x){
+  const lv = x.级别||'国家级';
+  const cls = lv==='国家级'?'':lv==='省级'?'lv-prov':lv==='市级'?'lv-city':lv==='区县级'?'lv-county':lv==='联合国'?'lv-un':'lv-prov';
+  let h = `<span class="lv ${cls}">${lv}</span>`;
+  if(lv!=='国家级' && x.是否国家级==='是') h += `<span class="lv lv-also">兼国家级</span>`;
+  return h;
+}
+function cardHTML(x){
+  if(tab==='projects'){
+    const code = x.项目编号 ? `编号 ${esc(x.项目编号)}` : `${esc(x.级别||'省级')}项目`;
+    const area = x.申报地区或单位 || [x.市级行政区,x.省级行政区].filter(Boolean).join('·') || '—';
+    return `<article class="card" style="--cat-color:${catColor(x.类别)}" data-id="${esc(x.项目ID)}">
+      <div class="card-top">
+        <div class="badge">${catChar(x.类别)}</div>
+        <div><div class="card-title">${esc(x.项目名称)}</div><div class="card-code">${code}</div></div>
+      </div>
+      <span class="tag">${lvBadge(x)}${esc(x.类别)} · ${esc(x.公布批次||'')}</span>
+      <div class="meta">
+        <span>${ico('pin')}${esc(area)}</span>
+        <span>${ico('shield')}${esc(x.保护单位||'—')}</span>
+      </div>
+      <div class="card-foot"><div class="ft-row"><span>${esc(x.项目类型||x.公布年份||'')}</span><span class="go">查看详情 →</span></div><a class="srclink" href="${esc(x.来源URL)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">来源:${esc(x.来源名称||'中国非物质文化遗产网')} ↗</a></div>
+    </article>`;
+  }
+  const code = x.传承人编号 ? `编号 ${esc(x.传承人编号)}` : `${esc(x.级别||'省级')}传承人`;
+  const area = x.申报地区或单位 || [x.市级行政区,x.省级行政区].filter(Boolean).join('·') || '—';
+  const person = [x.性别,x.民族,x.出生日期].filter(Boolean).join('　') || '—';
+  return `<article class="card" style="--cat-color:${catColor(x.类别)}" data-id="${esc(x.传承人ID)}">
+    <div class="card-top">
+      <div class="badge">${esc((x.姓名||'传').slice(0,1))}</div>
+      <div><div class="card-title">${esc(x.姓名)}</div><div class="card-code">${code}</div></div>
+    </div>
+    <span class="tag">${lvBadge(x)}${esc(x.类别)} · ${esc(x.公布批次||'')}</span>
+    <div class="meta">
+      <span>${ico('user')}${esc(person)}</span>
+      <span>${ico('book')}${esc(x.项目名称||'—')}</span>
+      <span>${ico('pin')}${esc(area)}</span>
+    </div>
+    <div class="card-foot"><div class="ft-row"><span>${esc(x.公布年份||'')}</span><span class="go">查看详情 →</span></div><a class="srclink" href="${esc(x.来源URL)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">来源:${esc(x.来源名称||'中国非物质文化遗产网')} ↗</a></div>
+  </article>`;
+}
+function ico(t){
+  const p={
+    pin:'<path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    shield:'<path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    book:'<path d="M4 5h7v15H4zM13 5h7v15h-7z"/>'
+  }[t];
+  return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a7360" stroke-width="2">${p}</svg>`;
+}
+function render(){
+  $('#total').textContent=filtered.length.toLocaleString();
+  const slice=filtered.slice(0,page*pageSize);
+  $('#shown').textContent=slice.length.toLocaleString();
+  $('#grid').innerHTML = slice.length ? slice.map(cardHTML).join('')
+    : `<div class="empty" style="grid-column:1/-1"><div>◌</div>没有找到匹配的内容，试试其他关键词</div>`;
+  $('#more').style.display = filtered.length>slice.length ? 'inline-block':'none';
+}
+
+/* ---- Detail ---- */
+function showDetail(id){
+  const x = tab==='projects' ? D.projects.find(p=>p.项目ID===id) : D.inheritors.find(p=>p.传承人ID===id);
+  if(!x) return;
+  const isP = tab==='projects';
+  const lv = x.级别||'国家级';
+  const code = isP ? x.项目编号 : x.传承人编号;
+  $('#dSeal').textContent = isP ? catChar(x.类别) : (x.姓名||'传').slice(0,1);
+  $('#dTitle').textContent = isP ? x.项目名称 : x.姓名;
+  $('#dSub').textContent = `${lv}　·　${code||lv+'名录'}　·　${x.类别||''}　·　${x.公布批次||''}`;
+
+  const srcName = x.来源名称 || '中国非物质文化遗产网';
+  const alsoNat = isP ? (x.是否国家级==='是')
+                      : (x.是否国家级传承人==='是');
+  const isPFields = [
+    ['级别',lv],['项目编号',x.项目编号],['扩展编号',x.扩展编号],['类别',x.类别],['项目类型',x.项目类型],
+    ['公布年份',x.公布年份],['公布批次',x.公布批次],['省级行政区',x.省级行政区],['市级行政区',x.市级行政区],['县区',x.县区],
+    ['申报地区或单位',x.申报地区或单位],['保护单位',x.保护单位],
+    ...(lv!=='国家级'?[['同时为国家级',x.是否国家级==='是'?'是（'+x.对应国家级项目编号+'）':'否']]:[]),
+    ...(['市级','区县级'].includes(lv)?[['入选省级名录',x.入选省级],['入选国家级名录',x.入选国家级]]:[]),
+    ['来源',srcName]
+  ];
+  const iFields = [
+    ['级别',lv],['传承人编号',x.传承人编号],['性别',x.性别],['出生日期',x.出生日期],['民族',x.民族],
+    ['类别',x.类别],['项目编号',x.项目编号],['项目名称',x.项目名称],
+    ['公布年份',x.公布年份],['公布批次',x.公布批次],['省级行政区',x.省级行政区],['市级行政区',x.市级行政区],['县区',x.县区],
+    ['申报地区或单位',x.申报地区或单位],
+    ...(lv!=='国家级'?[['同时为国家级传承人',x.是否国家级传承人==='是'?'是':'否']]:[]),
+    ['来源',srcName]
+  ];
+  const fields = isP ? isPFields : iFields;
+  const desc = isP ? x.项目简介 : x.传承人简介;
+
+  let html = '<div class="fields">' + fields.filter(f=>f[1]).map(f=>{
+    const val = (f[0]==='来源' && x.来源URL)
+      ? `<a class="srclink" href="${esc(x.来源URL)}" target="_blank" rel="noopener">${esc(f[1])} ↗</a>`
+      : esc(f[1]);
+    return `<div class="field"><div class="k">${esc(f[0])}</div><div class="v">${val}</div></div>`;
+  }).join('') + '</div>';
+  if(desc){
+    html += `<div class="section-t">${isP?'项目简介':'传承人简介'}</div><div class="desc">${esc(desc)}</div>`;
+  }
+  html += '<div class="rel">';
+  if(isP){
+    if(lv==='国家级'){
+      const cnt = D.inheritors.filter(i=>i.所属项目ID===x.项目ID && i.级别==='国家级').length;
+      if(cnt) html += `<button onclick="goRelated('${esc(x.项目ID)}','project')">👤 相关传承人（${cnt}）</button>`;
+    }else if(x.对应国家级项目ID){
+      html += `<button onclick="goNational('${esc(x.对应国家级项目ID)}')">🏛 查看对应的国家级项目</button>`;
+    }
+  }else{
+    if(lv==='国家级' && x.项目编号){
+      html += `<button onclick="goRelated('${esc(x.项目编号)}','inheritor')">📜 查看所属项目</button>`;
+    }else if(x.对应国家级传承人ID){
+      html += `<button onclick="goNationalInh('${esc(x.对应国家级传承人ID)}')">🏛 查看对应的国家级传承人</button>`;
+    }
+  }
+  html += '</div>';
+  if(x.来源URL) html += `<a class="src" href="${esc(x.来源URL)}" target="_blank" rel="noopener">↗ 前往${esc(srcName)}查看原始页面</a>`;
+  $('#dBody').innerHTML=html;
+  $('#modal').classList.add('show');
+}
+function goRelated(val,from){
+  $('#modal').classList.remove('show');
+  if(from==='project'){ switchTab('inheritors'); $('#kw').value=''; $('#kw').dataset.rel=val; applyByProject(val); }
+  else { switchTab('projects'); $('#kw').value=val; apply(); }
+}
+function applyByProject(pid){
+  const relIds=new Set(D.inheritors.filter(i=>i.所属项目ID===pid).map(i=>i.传承人ID));
+  filtered=D.inheritors.filter(i=>relIds.has(i.传承人ID));
+  page=1; render();
+  $('#kw').value=''; $('#kw').placeholder=`正在显示该项目的相关传承人（点击搜索框恢复）`;
+}
+function goNational(pid){
+  $('#modal').classList.remove('show');
+  switchTab('projects');
+  $('#level').value='国家级'; $('#kw').value=''; refreshFilters();
+  const x=D.projects.find(p=>p.项目ID===pid && p.级别==='国家级');
+  if(x){ filtered=[x]; page=1; render(); $('#kw').placeholder='正在显示对应的国家级项目（点击搜索框恢复）'; }
+}
+function goNationalInh(iid){
+  $('#modal').classList.remove('show');
+  switchTab('inheritors');
+  $('#level').value='国家级'; $('#kw').value=''; refreshFilters();
+  const x=D.inheritors.find(p=>p.传承人ID===iid && p.级别==='国家级');
+  if(x){ filtered=[x]; page=1; render(); $('#kw').placeholder='正在显示对应的国家级传承人（点击搜索框恢复）'; }
+}
+function switchTab(t){
+  tab=t; page=1;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  $('#kw').value=''; $('#kw').placeholder='搜索名称、编号、地区…';
+  refreshFilters();
+  apply();
+  window.scrollTo({top:document.querySelector('.tabs').offsetTop,behavior:'smooth'});
+}
+
+/* ---- Events ---- */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('#kw').addEventListener('input',()=>{clearTimeout(kwTimer);kwTimer=setTimeout(apply,180)});
+['#cat','#region','#batch'].forEach(s=>$(s).addEventListener('change',apply));
+$('#level').addEventListener('change',()=>{refreshFilters();apply()});
+$('#more').addEventListener('click',()=>{page++;render()});
+$('#grid').addEventListener('click',e=>{
+  const c=e.target.closest('.card'); if(c) showDetail(c.dataset.id);
+});
+$('#close').addEventListener('click',()=>$('#modal').classList.remove('show'));
+$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))$('#modal').classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('show')});
+
+/* init() 由 loadData() 在数据就绪后调用 */
+</script>
+</body>
+</html>
